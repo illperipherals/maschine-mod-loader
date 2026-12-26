@@ -209,8 +209,9 @@ function mods.shiftButton(name, fn)
 end
 
 -- PANEL stays on while the focus moves between plug-ins. A panel page closes itself when the focus leaves its own
--- plug-ins, which brings the plug-in page back; from there the panel of the new plug-in opens, if it has one. When the
--- plug-in page comes back and the focus is still on the same panel, the player closed it, and PANEL is off again.
+-- plug-ins, so the loader looks first: if the new plug-in has another panel, that one takes its place before the
+-- plug-in page can show. Past a plug-in without a panel, the next panel opens from the plug-in page. When that page comes
+-- back and the focus is still on the same panel, the player closed it, and PANEL is off again.
 local lastPanel, panelPage      -- the panel that was open last, and its page id. panelPage is nil while PANEL is off
 
 local function openPanel(panel)
@@ -221,6 +222,18 @@ local function openPanel(panel)
     lastPanel, panelPage = panel, top ~= before and top or nil
 end
 
+local function switchPanel(controller)
+    local stack = NHLController:getPageStack()
+    if not panelPage or stack:getTopPage() ~= panelPage then return end
+    local panel = mods.focusPanel()
+    if not panel or panel == lastPanel then return end
+    write("PANEL goes from "..lastPanel.mod.." to "..panel.mod)
+    stack:popPage()
+    openPanel(panel)
+    -- Now, not at Maschine's next turn: the old page may share its id with the new one, and would close it
+    controller:updatePageSync(true)
+end
+
 local function followFocus(page)
     if not panelPage or NHLController:getPageStack():getTopPage() == panelPage then return end
     if page.PresetList and page.PresetList:isVisible() then return end
@@ -228,6 +241,7 @@ local function followFocus(page)
     if panel and panel == lastPanel then
         panelPage = nil
     elseif panel then
+        write("PANEL opens "..panel.mod.." from the plug-in page")
         openPanel(panel)
     else
         lastPanel = nil         -- a plug-in without a panel: the next one that has a panel opens it, even the same one
@@ -252,6 +266,10 @@ function mods.panel(spec)
             if not panel then return next(index) end
             self:hidePresets()
             openPanel(panel)
+        end)
+        addWrap("loader", "Scripts/Maschine/HardwareControllerBase", "onControllerTimer", function(next, self)
+            switchPanel(self)               -- before the page that shows gets its turn
+            next()
         end)
         addWrap("loader", PAGE, "onControllerTimer", function(next, self)
             next()

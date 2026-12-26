@@ -27,19 +27,23 @@ STACK = { HW.PAGE_CONTROL } C:updatePageSync(true) FOCUS = nil SHOWN = nil
 C.SwitchHandlerShift[HW.BUTTON_AUTO_WRITE](true) C:updatePageSync(true) check("SHIFT + AUTO opens the first mod's page", SHOWN == "demo")
 if theirs then t, s = press4("dexed") check("PANEL still opens CreativeCave's page", t == "PANEL" and s == "theirs") end
 -- The pages' own rule: close when the focus is on a plug-in that isn't theirs
+local flicker
+ctl.onShow = function(_, show) if show then flicker = true end end
 local function follow(f)
-    FOCUS = f SHOWN = nil
-    for _ = 1, 4 do C.ActivePage:onControllerTimer() C:updatePageSync(true) end
+    FOCUS = f SHOWN = nil flicker = false
+    for _ = 1, 4 do HardwareControllerBase.onControllerTimer(C) C:updatePageSync(true) end
     return C.ActivePage == ctl and "plug-in page" or SHOWN
 end
 DemoPage.onControllerTimer = function() if FOCUS ~= "lfo" then table.remove(STACK) end end
 STACK = { HW.PAGE_CONTROL } C:updatePageSync(true) press4("nightjar")
 check("PANEL follows the sound to another mod's plug-in", follow("lfo") == "demo")
+check("without showing the plug-in page in between", not flicker)
+check("and back on the same page id", follow("nightjar") == "nightjar" and not flicker)
 check("and closes on a plug-in without a panel", follow(nil) == "plug-in page")
 check("and opens again on the next one with a panel", follow("nightjar") == "nightjar")
 if theirs then
-    check("also to CreativeCave's panel", follow("dexed") == "theirs")
-    check("and back", follow("nightjar") == "nightjar")
+    check("also to CreativeCave's panel", follow("dexed") == "theirs" and not flicker)
+    check("and back", follow("nightjar") == "nightjar" and not flicker)
 end
 C.ActivePage:onScreenButton(1, true) C:updatePageSync(true)
 check("BACK switches it off", follow("nightjar") == "plug-in page" and follow("lfo") == "plug-in page")

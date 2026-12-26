@@ -26,6 +26,12 @@ source[CONTROL] = function()
     function ControlPageMK3:hidePresets() end
 end
 
+source["Scripts/Maschine/HardwareControllerBase"] = function()
+    HardwareControllerBase = {}
+    function HardwareControllerBase:onControllerTimer() if self.pageTimer then self.pageTimer() end end
+    function HardwareControllerBase:updatePageSync() self.shown = stack[2] and self.PageManager:getPage(8).name or "plug-in page" end
+end
+
 local order, focus, ready = {}, nil, nil
 local function page(name) return function() rawset(_G, name, function() return { name = name } end) end end
 source["Scripts/Mods/one/P"], source["Scripts/Mods/two/P"] = page("PageOne"), page("PageTwo")
@@ -77,6 +83,7 @@ assert(logged("a-two", "already taken by a-one"))
 
 silent(require, "Scripts/Maschine/PageManager")
 silent(require, CONTROL)
+silent(require, "Scripts/Maschine/HardwareControllerBase")
 assert(logged("a-broken", "no method noSuchMethod"))
 local manager = setmetatable({ Pages = {} }, { __index = PageManager })
 manager.Controller = { PageManager = manager, SwitchHandlerShift = { [21] = print }, getShiftPressed = function() return false end }
@@ -113,6 +120,14 @@ focus = "one" control:onScreenButtonDefault(4) tick() assert(top() == "PageOne")
 focus = "two" one.close() tick() assert(top() == "PageTwo")
 focus = nil two.close() tick() tick() assert(not top())
 focus = "two" tick() assert(top() == "PageTwo")
+-- from panel to panel without the plug-in page, although the old page closes its id when the focus isn't on it
+local base = setmetatable(manager.Controller, { __index = HardwareControllerBase })
+base.shown = "PageTwo"
+base.pageTimer = function() if base.shown == "PageTwo" and focus ~= "two" then stack[#stack] = nil end end
+focus = "one" base:onControllerTimer()
+assert(top() == "PageOne" and base.shown == "PageOne" and #stack == 2)
+base.pageTimer = nil base:onControllerTimer() assert(top() == "PageOne")
+focus = "two" base:onControllerTimer() assert(top() == "PageTwo")
 two.close() tick() assert(not top()) focus = "one" tick() assert(not top(), "closed by the player")
 control.PresetList = { isVisible = function() return true end }
 control:onScreenButtonDefault(4) focus = "two" one.close() tick() assert(not top(), "not over the list of presets")
