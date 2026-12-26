@@ -26,7 +26,8 @@ its mods off, delete `Scripts/Maschine/Controllers.lua` and press RELOAD.
 ## Write a mod
 
 See [docs/WRITING-MODS.md](docs/WRITING-MODS.md). The smallest complete one is
-[examples/loader-status](examples/loader-status); [mods/nightjar-panel](mods/nightjar-panel) is a real one.
+[examples/loader-status](examples/loader-status); [mods/nightjar-panel](mods/nightjar-panel) is a real one, and
+[mods/kosheqi-panels](mods/kosheqi-panels) turns panels that replace CreativeCave's into a mod beside them.
 
 Panels made from Native Instruments' example, such as CreativeCave's, are not mods for the loader yet.
 [mods/compat-panelpage](mods/compat-panelpage) lets PANEL follow the selected sound to those as well.
