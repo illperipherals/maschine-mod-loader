@@ -6,8 +6,8 @@ Today every mod ships its own changed copies of the same few Maschine files, so 
 the loader no mod changes a Maschine file. Each mod is a folder of its own, and the loader starts them all.
 
 **Early version.** The loader ran on a Maschine+ (3.7.3) on 25 December 2026 with two small test mods, next to other
-people's mods. Nightjar's panel as a mod, and stylesheets, have only been tested on a computer so far. This is not made
-or supported by Native Instruments.
+people's mods, and later that evening with Nightjar's panel as a real mod with its own stylesheet and pictures. This is
+not made or supported by Native Instruments.
 
 ## Install a mod
 
@@ -27,6 +27,9 @@ its mods off, delete `Scripts/Maschine/Controllers.lua` and press RELOAD.
 
 See [docs/WRITING-MODS.md](docs/WRITING-MODS.md). The smallest complete one is
 [examples/loader-status](examples/loader-status); [mods/nightjar-panel](mods/nightjar-panel) is a real one.
+
+Panels made from Native Instruments' example, such as CreativeCave's, are not mods for the loader yet.
+[mods/compat-panelpage](mods/compat-panelpage) lets PANEL follow the selected sound to those as well.
 
 ## What it changes on the card
 

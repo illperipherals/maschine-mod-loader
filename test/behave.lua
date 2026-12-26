@@ -26,6 +26,23 @@ t, s = press4("lfo") check("PANEL opens the other mod's page, on the same page i
 STACK = { HW.PAGE_CONTROL } C:updatePageSync(true) FOCUS = nil SHOWN = nil
 C.SwitchHandlerShift[HW.BUTTON_AUTO_WRITE](true) C:updatePageSync(true) check("SHIFT + AUTO opens the first mod's page", SHOWN == "demo")
 if theirs then t, s = press4("dexed") check("PANEL still opens CreativeCave's page", t == "PANEL" and s == "theirs") end
+-- The pages' own rule: close when the focus is on a plug-in that isn't theirs
+local function follow(f)
+    FOCUS = f SHOWN = nil
+    for _ = 1, 4 do C.ActivePage:onControllerTimer() C:updatePageSync(true) end
+    return C.ActivePage == ctl and "plug-in page" or SHOWN
+end
+DemoPage.onControllerTimer = function() if FOCUS ~= "lfo" then table.remove(STACK) end end
+STACK = { HW.PAGE_CONTROL } C:updatePageSync(true) press4("nightjar")
+check("PANEL follows the sound to another mod's plug-in", follow("lfo") == "demo")
+check("and closes on a plug-in without a panel", follow(nil) == "plug-in page")
+check("and opens again on the next one with a panel", follow("nightjar") == "nightjar")
+if theirs then
+    check("also to CreativeCave's panel", follow("dexed") == "theirs")
+    check("and back", follow("nightjar") == "nightjar")
+end
+C.ActivePage:onScreenButton(1, true) C:updatePageSync(true)
+check("BACK switches it off", follow("nightjar") == "plug-in page" and follow("lfo") == "plug-in page")
 SHIFT = true FOCUS = "nightjar" ctl:setupScreenButton4() check("SHIFT still shows SAVE", b.text == "SAVE") SHIFT = false
 NightjarPanelPage.getPicture = function(kind) return FOCUS == "nightjar" and kind or nil end
 FOCUS = "nightjar" check("Nightjar's icon and logo", SlotStackStudio.getPluginPicture(SlotStackStudio, 0) == "icon" and ctl:getFocusPluginLogoAndColor() == "logo")

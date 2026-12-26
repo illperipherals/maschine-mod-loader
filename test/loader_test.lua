@@ -105,6 +105,19 @@ control:onScreenButtonDefault(4) assert(stack[2] == 8 and manager:getPage(8).nam
 two.open() assert(#stack == 2 and manager:getPage(8).name == "PageTwo")
 one.close() assert(#stack == 2, "only the page that shows can close")
 two.close() assert(#stack == 1)
+
+-- PANEL follows the focus from one mod's plug-in to another's, and past one without a panel, until the player closes it
+local function tick() control:onControllerTimer() end
+local function top() return stack[2] and manager:getPage(8).name end
+focus = "one" control:onScreenButtonDefault(4) tick() assert(top() == "PageOne")
+focus = "two" one.close() tick() assert(top() == "PageTwo")
+focus = nil two.close() tick() tick() assert(not top())
+focus = "two" tick() assert(top() == "PageTwo")
+two.close() tick() assert(not top()) focus = "one" tick() assert(not top(), "closed by the player")
+control.PresetList = { isVisible = function() return true end }
+control:onScreenButtonDefault(4) focus = "two" one.close() tick() assert(not top(), "not over the list of presets")
+control.PresetList = nil tick() assert(top() == "PageTwo") two.close() tick()
+
 focus = nil control:onScreenButtonDefault(4) assert(#stack == 1 and control.pressed == 4)
 focus = "one" plugins = false control:onScreenButtonDefault(4) assert(#stack == 1)
 manager.Controller.SwitchHandlerShift[20](true) assert(manager:getPage(8).name == "PageOne" and #stack == 2)

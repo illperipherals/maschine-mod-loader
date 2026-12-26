@@ -12,7 +12,8 @@
 --     mods.after(module, fn)          fn(class) runs once, right after Maschine loads that script
 --     mods.page{ module=, class= }    adds a page and returns it: page.open(), page.close(), page.id, page.instance.
 --                                     ready=fn is optional: fn(page) runs once the page exists and has its id
---     mods.panel{ match=, open= }     PANEL on button 4 of the plug-in page when match() is true
+--     mods.panel{ match=, open= }     PANEL on button 4 of the plug-in page when match() is true. Once opened, panels
+--                                     follow the selected sound, whoever made them, until the player leaves one
 --     mods.shiftButton(name, fn)      claims SHIFT + a button, e.g. "BUTTON_AUTO_WRITE"
 --
 -- An error in a mod switches that one hook or mod off and is noted in mods.log. The others keep running.
@@ -207,6 +208,32 @@ function mods.shiftButton(name, fn)
     return true
 end
 
+-- PANEL stays on while the focus moves between plug-ins. A panel page closes itself when the focus leaves its own
+-- plug-ins, which brings the plug-in page back; from there the panel of the new plug-in opens, if it has one. When the
+-- plug-in page comes back and the focus is still on the same panel, the player closed it, and PANEL is off again.
+local lastPanel, panelPage      -- the panel that was open last, and its page id. panelPage is nil while PANEL is off
+
+local function openPanel(panel)
+    local stack = NHLController:getPageStack()
+    local before = stack:getTopPage()
+    guard(panel.mod, panel.open)
+    local top = stack:getTopPage()
+    lastPanel, panelPage = panel, top ~= before and top or nil
+end
+
+local function followFocus(page)
+    if not panelPage or NHLController:getPageStack():getTopPage() == panelPage then return end
+    if page.PresetList and page.PresetList:isVisible() then return end
+    local panel = mods.focusPanel()
+    if panel and panel == lastPanel then
+        panelPage = nil
+    elseif panel then
+        openPanel(panel)
+    else
+        lastPanel = nil         -- a plug-in without a panel: the next one that has a panel opens it, even the same one
+    end
+end
+
 function mods.panel(spec)
     if #panels == 0 then
         local PAGE = "Scripts/Maschine/MaschineMK3/Pages/ControlPageMK3"
@@ -224,8 +251,12 @@ function mods.panel(spec)
             local panel = index == 4 and mods.focusPanel()
             if not panel then return next(index) end
             self:hidePresets()
-            guard(panel.mod, panel.open)
+            openPanel(panel)
         end)
+        addWrap("loader", PAGE, "onControllerTimer", function(next, self)
+            next()
+            followFocus(self)
+        end, true)
     end
     panels[#panels + 1] = { mod = current, match = spec.match, open = spec.open }
 end

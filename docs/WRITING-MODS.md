@@ -39,7 +39,9 @@ has started, `id` and `instance`. `ready(page)` is optional and runs at that mom
 Maschine has few spare ones: use `page.open()` and never push an id yourself.
 
 **`mods.panel{ match=, open= }`** puts PANEL on button 4 of the plug-in page while `match()` is true. The first mod that
-matches gets it, so match only your own plug-ins.
+matches gets it, so match only your own plug-ins. Once a panel is open, PANEL follows the selected sound to other plug-ins with
+a panel, also those of other mods, until the player presses BACK. For that your page has to close itself (`page.close()`)
+when the focus is no longer on one of your plug-ins; look in its `onControllerTimer`.
 
 **`mods.shiftButton(name, fn)`** claims SHIFT and a button, by its name in `NI.HW`. `fn(pressed)` runs for press and
 release. Returns false when another mod has it. A button that Maschine already uses with SHIFT is refused.

@@ -13,7 +13,7 @@ if [ $# -gt 1 ]; then
     out=$(mktemp -d)
     python3 mods/nightjar-panel/build.py "$2" "$1" "$out/nightjar-panel"
     python3 modtool.py install "$out/Custom/test" --builtin "$1" \
-        "$out/nightjar-panel" test/mods/demo-lfo test/mods/demo-rival test/mods/demo-broken test/mods/demo-halfway
+        "$out/nightjar-panel" mods/compat-panelpage test/mods/demo-lfo test/mods/demo-rival test/mods/demo-broken test/mods/demo-halfway
     lua5.4 test/behave.lua "$1" ${3:+"$3"} "$out/Custom/test"
     rm -r "$out"
 fi
