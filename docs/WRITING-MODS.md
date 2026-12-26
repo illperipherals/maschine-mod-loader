@@ -1,0 +1,63 @@
+# Writing a mod
+
+A mod is a folder named after its id:
+
+    author-name/
+        mod.lua          required
+        *.lua            your pages and helpers
+        style.txt        optional stylesheet
+        pictures/        optional pictures
+
+The id has lower-case letters, digits and dashes, and at least one dash. No dots: Lua reads them as folders.
+
+```lua
+return { id = "author-name", name = "Name", version = "1.0", api = 1, setup = function(mods)
+    local page = mods.page{ module = "Scripts/Mods/author-name/MyPage", class = "MyPage" }
+    mods.shiftButton("BUTTON_AUTO_WRITE", function(pressed) if pressed then page.open() end end)
+end }
+```
+
+`setup` runs before Maschine loads its own scripts, so none of its classes exist yet. Do the work in the calls below.
+
+## Calls
+
+**`mods.wrap(module, method, fn, optional)`** runs `fn(next, self, ...)` around a method of the class in that script.
+`next(...)` is what was there before: Maschine's method, or another mod's wrap around it. Pass its results on. The last
+mod in the list is the outermost. If Maschine may not have the method, pass `true` last; `next()` then does nothing.
+
+```lua
+mods.wrap("Scripts/Maschine/MaschineMK3/Pages/ControlPageMK3", "setupScreenButton4", function(next, self)
+    next()
+    -- your change
+end)
+```
+
+**`mods.after(module, fn)`** runs `fn(class)` once, right after Maschine loads that script.
+
+**`mods.page{ module=, class=, ready= }`** adds a page. It returns a table with `open()` and `close()`, and, once Maschine
+has started, `id` and `instance`. `ready(page)` is optional and runs at that moment. All mods share one page id, because
+Maschine has few spare ones: use `page.open()` and never push an id yourself.
+
+**`mods.panel{ match=, open= }`** puts PANEL on button 4 of the plug-in page while `match()` is true. The first mod that
+matches gets it, so match only your own plug-ins.
+
+**`mods.shiftButton(name, fn)`** claims SHIFT and a button, by its name in `NI.HW`. `fn(pressed)` runs for press and
+release. Returns false when another mod has it. A button that Maschine already uses with SHIFT is refused.
+
+**`mods.trace(text)`** adds a line to `Scripts/Mods/loader-log.txt` (200 lines per start).
+
+## Stylesheets and pictures
+
+Put rules in `style.txt`. Prefix every selector with your mod's name, since all mods share one skin. No `@import`. Pictures
+go in `pictures/` and are named like this:
+
+    image: url("Maschine/HW/MH1071/Mods/author-name/knob.png");
+
+## Things that catch people out
+
+- Reading a global that doesn't exist is an error on the device. Use `rawget(_G, "Name")`.
+- There is no global `unpack`.
+- A script that runs too long restarts Maschine.
+- An error in a wrap switches that one wrap off until the next RELOAD. An error in `setup` drops the whole mod. Other
+  mods keep running either way, and the log has the message.
+- Don't ship changed copies of Maschine's files. That is what this replaces.

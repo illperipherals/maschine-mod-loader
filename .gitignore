@@ -1,0 +1,6 @@
+__pycache__/
+build/
+.DS_Store
+# Maschine's own files must never be committed
+Built-in/
+Custom/
