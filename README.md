@@ -29,7 +29,7 @@ These are not made for the loader. They change some of Maschine's files themselv
 | Mod | Next to the loader |
 |---|---|
 | [CreativeCave's instruments](https://github.com/photogeen/creativecave-plugins) and their panels | Works on our Maschine+ |
-| [Kosheqi's Ableton export](https://github.com/Kosheqi/maschine-plus-mods) | On our card with the loader. The export itself was not checked |
+| [Kosheqi's Ableton export](https://github.com/Kosheqi/maschine-plus-mods) | Works on our Maschine+ |
 | [JC-303](https://github.com/unbrokendub/maschineplus) and its panel | On our card with the loader. The panel was not checked |
 | [LoopERER](https://github.com/newworldsila/LoopERER) | Not tried, only its code read |
 | [Melodic Step Recorder](https://github.com/JK0N/maschine-plus-melodic-step-recorder) | Not tried, only its code read |

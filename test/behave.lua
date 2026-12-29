@@ -24,7 +24,7 @@ check("two mods wrap the same method, both ran: "..table.concat(ORDER, ","), #OR
 check("Nightjar's page knows its page id, so that it can close itself", NightjarPanelPage.PageID == STACK[#STACK] and type(NightjarPanelPage.PageID) == "number")
 t, s = press4("lfo") check("PANEL opens the other mod's page, on the same page id", t == "PANEL" and s == "demo")
 STACK = { HW.PAGE_CONTROL } C:updatePageSync(true) FOCUS = nil SHOWN = nil
-C.SwitchHandlerShift[HW.BUTTON_AUTO_WRITE](true) C:updatePageSync(true) check("SHIFT + AUTO opens the first mod's page", SHOWN == "demo")
+C.SwitchHandlerShift[HW.BUTTON_NOTES](true) C:updatePageSync(true) check("SHIFT + NOTES opens the first mod's page", SHOWN == "demo")
 if theirs then t, s = press4("dexed") check("PANEL still opens CreativeCave's page", t == "PANEL" and s == "theirs") end
 -- The pages' own rule: close when the focus is on a plug-in that isn't theirs
 local flicker
