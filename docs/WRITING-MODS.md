@@ -44,11 +44,12 @@ a panel, also those of other mods, until the player presses BACK. For that your 
 when the focus is no longer on one of your plug-ins; look in its `onControllerTimer`.
 
 **`mods.shiftButton(name, fn)`** claims SHIFT and a button, by its name in `NI.HW`. `fn(pressed)` runs for press and
-release. Returns false when another mod has it. A button that Maschine already uses with SHIFT is refused.
-Taken so far: `BUTTON_MIX` (Nightjar mixer), `BUTTON_SAMPLE` (Nightjar Drop) and `BUTTON_AUTO_WRITE` (the example
-loader-status). The loader can't see buttons that mods outside it use. It also misses four that
-Maschine handles elsewhere, and would hide what they do: SHIFT with ARRANGER (from Ideas to Song), BROWSER, SELECT and MUTE.
-Don't claim those.
+release. Returns false when another mod has it. The loader refuses the buttons that Maschine lists as SHIFT buttons: FOLLOW,
+MACRO, PATTERN, TAP and VARIATION. **It misses those that Maschine handles elsewhere, and would hide what they do.** Don't claim
+ARRANGER (from Ideas to Song), BROWSER, FILE, FIXED VEL, LOCK, MUTE, NOTE REPEAT, PERFORM or SELECT.
+
+Taken by mods so far: `BUTTON_MIX` (Nightjar mixer), `BUTTON_SAMPLE` (Nightjar Drop) and `BUTTON_AUTO_WRITE` (the example
+loader-status). The loader can't see buttons that mods outside it use.
 
 **`mods.trace(text)`** adds a line to `Scripts/Mods/loader-log.txt` (200 lines per start).
 
