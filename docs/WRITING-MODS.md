@@ -45,6 +45,8 @@ when the focus is no longer on one of your plug-ins; look in its `onControllerTi
 
 **`mods.shiftButton(name, fn)`** claims SHIFT and a button, by its name in `NI.HW`. `fn(pressed)` runs for press and
 release. Returns false when another mod has it. A button that Maschine already uses with SHIFT is refused.
+Taken so far: `BUTTON_MIX` (Nightjar mixer), `BUTTON_SAMPLE` (Nightjar Drop) and `BUTTON_AUTO_WRITE` (the example
+loader-status). The loader can't see buttons that mods outside it use.
 
 **`mods.trace(text)`** adds a line to `Scripts/Mods/loader-log.txt` (200 lines per start).
 
@@ -62,4 +64,10 @@ go in `pictures/` and are named like this:
 - A script that runs too long restarts Maschine.
 - An error in a wrap switches that one wrap off until the next RELOAD. An error in `setup` drops the whole mod. Other
   mods keep running either way, and the log has the message.
+- `modtool.py` does not copy files that end in `.py`, so a mod with a Python helper needs an installer of its own.
 - Don't ship changed copies of Maschine's files. That is what this replaces.
+
+## Tell people about it
+
+Open an issue or a pull request with a line for the [list of mods](../README.md#mods-made-for-it): what it does, how it opens,
+and where to get it.
