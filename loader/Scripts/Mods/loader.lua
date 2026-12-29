@@ -14,7 +14,7 @@
 --                                     ready=fn is optional: fn(page) runs once the page exists and has its id
 --     mods.panel{ match=, open= }     PANEL on button 4 of the plug-in page when match() is true. Once opened, panels
 --                                     follow the selected sound, whoever made them, until the player leaves one
---     mods.shiftButton(name, fn)      claims SHIFT + a button, e.g. "BUTTON_AUTO_WRITE"
+--     mods.shiftButton(name, fn)      claims SHIFT + a button, e.g. "BUTTON_NOTES". Returns false if it isn't free
 --
 -- An error in a mod switches that one hook or mod off and is noted in mods.log. The others keep running.
 
@@ -199,7 +199,20 @@ end)
 ----------------------------------------------------------------------------------------------------------------------
 -- Things that several mods want at once: the first claim wins, and the second is reported
 
+-- Buttons that do something of their own with SHIFT in Maschine 3.7.3, but not in the list that start() checks: Maschine
+-- handles them in the button's normal function, or in the page that shows. A claim would hide that.
+local reserved = {}
+for name in ([[ARRANGE AUTO_WRITE BROWSE CHORDS DUPLICATE FILE FIX_VELOCITY FOLLOW KEYBOARD LEFT LOCK MACRO MUTE NAVIGATE
+    NOTE_REPEAT PAD_MODE PATTERN PERFORM RIGHT SCENE SELECT SHIFT STEP TAP TRANSPORT_GRID TRANSPORT_LOOP TRANSPORT_NEXT
+    TRANSPORT_PLAY TRANSPORT_PREV TRANSPORT_RECORD VARIATION WHEEL WHEEL_DOWN WHEEL_LEFT WHEEL_RIGHT WHEEL_UP]]):gmatch("%S+") do
+    reserved["BUTTON_"..name] = true
+end
+
 function mods.shiftButton(name, fn)
+    if reserved[name] or name:find("^BUTTON_SCREEN_") or name:find("^BUTTON_GROUP_") then
+        note(current, "SHIFT + "..name.." is already used by Maschine")
+        return false
+    end
     if buttons[name] then
         note(current, "SHIFT + "..name.." is already taken by "..buttons[name].mod)
         return false

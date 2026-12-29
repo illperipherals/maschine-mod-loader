@@ -13,7 +13,7 @@ The id has lower-case letters, digits and dashes, and at least one dash. No dots
 ```lua
 return { id = "author-name", name = "Name", version = "1.0", api = 1, setup = function(mods)
     local page = mods.page{ module = "Scripts/Mods/author-name/MyPage", class = "MyPage" }
-    mods.shiftButton("BUTTON_AUTO_WRITE", function(pressed) if pressed then page.open() end end)
+    mods.shiftButton("BUTTON_NOTES", function(pressed) if pressed then page.open() end end)
 end }
 ```
 
@@ -44,12 +44,13 @@ a panel, also those of other mods, until the player presses BACK. For that your 
 when the focus is no longer on one of your plug-ins; look in its `onControllerTimer`.
 
 **`mods.shiftButton(name, fn)`** claims SHIFT and a button, by its name in `NI.HW`. `fn(pressed)` runs for press and
-release. Returns false when another mod has it. The loader refuses the buttons that Maschine lists as SHIFT buttons: FOLLOW,
-MACRO, PATTERN, TAP and VARIATION. **It misses those that Maschine handles elsewhere, and would hide what they do.** Don't claim
-ARRANGER (from Ideas to Song), BROWSER, FILE, FIXED VEL, LOCK, MUTE, NOTE REPEAT, PERFORM or SELECT.
+release. Returns false, with a line in the log, when another mod has it or when Maschine uses SHIFT with that button itself:
+ARRANGER, AUTO, BROWSER, CHORDS, DUPLICATE, FILE, FIXED VEL, FOLLOW, KEYBOARD, LOCK, MACRO, MUTE, NOTE REPEAT, PAD MODE,
+PATTERN, PERFORM, PLAY, REC, RESTART, SCENE, SELECT, STEP, TAP, VARIATION, the group buttons, the buttons above the screens,
+the arrows and the wheel. This list is from Maschine 3.7.3.
 
-Taken by mods so far: `BUTTON_MIX` (Nightjar mixer), `BUTTON_SAMPLE` (Nightjar Drop) and `BUTTON_AUTO_WRITE` (the example
-loader-status). The loader can't see buttons that mods outside it use.
+Free are, for example, `BUTTON_PITCH` and `BUTTON_NOTES` (used by the example loader-status). Taken by mods so far: `BUTTON_MIX` (Nightjar
+mixer) and `BUTTON_SAMPLE` (Nightjar Drop). The loader can't see buttons that mods outside it use.
 
 **`mods.trace(text)`** adds a line to `Scripts/Mods/loader-log.txt` (200 lines per start).
 

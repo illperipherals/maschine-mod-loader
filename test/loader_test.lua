@@ -8,7 +8,7 @@ NHLController = { getPageStack = function() return {
     getTopPage = function() return stack[#stack] end,
     pushPage = function(_, id) stack[#stack + 1] = id end,
     popPage = function() stack[#stack] = nil end } end }
-NI = { HW = { PAGE_NAVIGATE = 1, PAGE_CONTROL = 2, PAGE_ARPEGGIATOR = 7, PAGE_DEMO = 8, BUTTON_AUTO_WRITE = 20, BUTTON_PLAY = 21 } }
+NI = { HW = { PAGE_NAVIGATE = 1, PAGE_CONTROL = 2, PAGE_ARPEGGIATOR = 7, PAGE_DEMO = 8, BUTTON_NOTES = 20, BUTTON_LISTED = 21, BUTTON_ARRANGE = 22, BUTTON_SCREEN_4 = 23 } }
 local plugins = true
 MaschineHelper = { isShowingPlugins = function() return plugins end }
 
@@ -42,14 +42,14 @@ local one, two
 mod("a-one", function(mods)
     one = mods.page{ module = "Scripts/Mods/one/P", class = "PageOne", ready = function(p) ready = p.id end }
     mods.panel{ match = function() return focus == "one" end, open = one.open }
-    mods.shiftButton("BUTTON_AUTO_WRITE", function(pressed) if pressed then one.open() end end)
+    mods.shiftButton("BUTTON_NOTES", function(pressed) if pressed then one.open() end end)
     mods.wrap(CONTROL, "setupScreenButton4", function(next, self) order[#order + 1] = "one" return next() end)
     mods.wrap(CONTROL, "onControllerTimer", function(next, self) next() self.ticks = (self.ticks or 0) + 1 end, true)
 end)
 mod("a-two", function(mods)
     two = mods.page{ module = "Scripts/Mods/two/P", class = "PageTwo" }
     mods.panel{ match = function() return focus == "two" end, open = two.open }
-    mods.shiftButton("BUTTON_AUTO_WRITE", function() error("must not run") end)
+    mods.shiftButton("BUTTON_NOTES", function() error("must not run") end)
     mods.wrap(CONTROL, "setupScreenButton4", function(next, self) order[#order + 1] = "two" return next() end)
     mods.wrap(CONTROL, "fails", function(next, self) return next() end)
 end)
@@ -57,7 +57,10 @@ local broken = 0
 mod("a-broken", function(mods)
     mods.wrap(CONTROL, "setupScreenButton4", function(next, self) next() broken = broken + 1 error("after next") end)
     mods.wrap(CONTROL, "noSuchMethod", function() end)
-    mods.shiftButton("BUTTON_PLAY", function() error("bug") end)
+    mods.shiftButton("BUTTON_LISTED", function() error("bug") end)
+    for _, name in ipairs{ "BUTTON_ARRANGE", "BUTTON_SCREEN_4" } do
+        assert(mods.shiftButton(name, function() end) == false)
+    end
 end)
 mod("a-halfway", function(mods)
     mods.wrap(CONTROL, "setupScreenButton4", function() order[#order + 1] = "halfway" end)
@@ -90,7 +93,10 @@ manager.Controller = { PageManager = manager, SwitchHandlerShift = { [21] = prin
 manager:register(1, "navigate") manager:register(2, "control") manager:register(7, "taken")
 silent(manager.getPage, manager, 2)
 assert(ready == 8 and one.id == 8 and two.id == 8, "the first free page id, shared")
-assert(logged("a-broken", "already used by Maschine"))
+for _, name in ipairs{ "LISTED", "ARRANGE", "SCREEN_4" } do
+    assert(logged("a-broken", "BUTTON_"..name.." is already used by Maschine"))
+end
+assert(manager.Controller.SwitchHandlerShift[22] == nil and manager.Controller.SwitchHandlerShift[23] == nil)
 
 -- hooks: both mods ran, a failing one runs once, results pass through with their nils
 local button = {} for _, m in ipairs{ "setVisible", "setEnabled", "setSelected" } do button[m] = function() end end
